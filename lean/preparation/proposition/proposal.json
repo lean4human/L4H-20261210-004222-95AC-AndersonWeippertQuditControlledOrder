@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $p$ be a prime and $n\\ge 0$ an integer. Let $U$ be a unitary on $n$ qudits of local dimension $p$.",
+      "id": "prime-domain-and-target-count",
+      "lean_fragment": "  ∀ (p : ℕ) (hp : p.Prime) (n : ℕ),\n    haveI : NeZero p := ⟨hp.ne_zero⟩\n    ∀ U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ,\n      U ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Form $C(U)$ on one control qudit and these $n$ target qudits by applying $U$ in the control block labeled $1$ and the identity in every other block.",
+      "id": "block-one-control",
+      "lean_fragment": "def AndersonWeippertQuditOrder.controlled (p : ℕ) [NeZero p] {n : ℕ}\n    (U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) :\n    Matrix (Fin (n + 1) → ZMod p) (Fin (n + 1) → ZMod p) ℂ :=\n  fun i j => if i 0 = j 0 then\n      (if i 0 = 1 then U (Fin.tail i) (Fin.tail j)\n        else (1 : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) (Fin.tail i) (Fin.tail j))\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Index the computational basis of each qudit by $\\mathbb Z/p\\mathbb Z$, with the control in coordinate $0$. Use the shift $X\\lvert j\\rangle=\\lvert j+1\\rangle$ and clock $Z\\lvert j\\rangle=e^{2\\pi i j/p}\\lvert j\\rangle$. On $r$ qudits, the Pauli set $\\mathcal P_r$ consists of the operators\n$$\nc\\bigotimes_{t=1}^{r}\\bigl(X^{a_t}Z^{b_t}\\bigr),\n\\qquad |c|=1,\\quad a_t,b_t\\in\\mathbb Z/p\\mathbb Z.\n$$",
+      "id": "pauli-basis-and-phase",
+      "lean_fragment": "/-- The standard primitive root used in the qudit clock. -/\nnoncomputable def AndersonWeippertQuditOrder.root (p : ℕ) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I / p)\n\n/-- The cyclic shift on the computational basis of one qudit. -/\ndef AndersonWeippertQuditOrder.shift (p : ℕ) [NeZero p] : Matrix (ZMod p) (ZMod p) ℂ :=\n  Matrix.circulant (fun i => if i = 1 then 1 else 0)\n\n/-- The diagonal clock on the computational basis of one qudit. -/\nnoncomputable def AndersonWeippertQuditOrder.clock (p : ℕ) : Matrix (ZMod p) (ZMod p) ℂ :=\n  Matrix.diagonal (fun i => AndersonWeippertQuditOrder.root p ^ i.val)\n\n/-- The Weyl word formed by a shift power followed in the product by a clock power. -/\nnoncomputable def AndersonWeippertQuditOrder.displacement (p : ℕ) [NeZero p]\n    (a b : ZMod p) : Matrix (ZMod p) (ZMod p) ℂ :=\n  AndersonWeippertQuditOrder.shift p ^ a.val * AndersonWeippertQuditOrder.clock p ^ b.val\n\n/-- Tensor products of Weyl words with a unit-modulus scalar. -/\ndef AndersonWeippertQuditOrder.pauli (p : ℕ) [NeZero p] (n : ℕ) :\n    Set (Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) :=\n  {A | ∃ (c : ℂ) (a b : Fin n → ZMod p), ‖c‖ = 1 ∧\n    A = c • ((fun i j => ∏ t : Fin n,\n      AndersonWeippertQuditOrder.displacement p (a t) (b t) (i t) (j t)) :\n        Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each $r$, define $\\mathrm{CH}^{(r)}_0=\\varnothing$, $\\mathrm{CH}^{(r)}_1=\\mathcal P_r$, and for $k\\ge 1$ set\n$$\n\\mathrm{CH}^{(r)}_{k+1}\n=\\{V\\ \\text{unitary}\\mid VPV^\\dagger\\in\\mathrm{CH}^{(r)}_k\\text{ for every }P\\in\\mathcal P_r\\}.\n$$",
+      "id": "hierarchy-recursion",
+      "lean_fragment": "def AndersonWeippertQuditOrder.cliffordHierarchy (p : ℕ) [NeZero p] (n : ℕ) :\n    ℕ → Set (Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)\n  | 0 => ∅\n  | 1 => AndersonWeippertQuditOrder.pauli p n\n  | k + 2 => {V | V ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ ∧\n      ∀ P ∈ AndersonWeippertQuditOrder.pauli p n,\n        V * P * star V ∈ AndersonWeippertQuditOrder.cliffordHierarchy p n (k + 1)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $C(U)$ belongs to some finite level of the Clifford hierarchy, must the exact multiplicative order of $U$, including its global phase, equal $p^m$ for some integer $m\\ge 0$?",
+      "id": "finite-level-hypothesis",
+      "lean_fragment": "    ∀ U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ,\n      U ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ →\n      (∃ k, AndersonWeippertQuditOrder.controlled p U ∈\n        AndersonWeippertQuditOrder.cliffordHierarchy p (n + 1) k) →\n      ∃ m : ℕ, orderOf U = p ^ m",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The exact order is the least positive $s$ such that $U^s=I$ when such an $s$ exists.",
+      "id": "exact-order",
+      "lean_fragment": "      ∃ m : ℕ, orderOf U = p ^ m",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The $p$ blocks of size $p\\times p$ described in §4 correspond to $n=1$. The formulation here uses the same control rule for all $n\\ge 0$.",
+      "id": "source-case-and-uniform-extension",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) (hp : p.Prime) (n : ℕ),\n    haveI : NeZero p := ⟨hp.ne_zero⟩\n    ∀ U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ,\n      U ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ →\n      (∃ k, AndersonWeippertQuditOrder.controlled p U ∈\n        AndersonWeippertQuditOrder.cliffordHierarchy p (n + 1) k) →\n      ∃ m : ℕ, orderOf U = p ^ m",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
+  "reading": {
+    "en": {
+      "contribution": "The formal target makes the Weyl Pauli convention, recursive hierarchy, block-one control and exact matrix order explicit. It includes the source-sized case and the uniform extension to all natural target counts.",
+      "credit": "Jonas T. Anderson and Matthew Weippert posed the question in arXiv:2410.04711v3, Section 4, printed page 7. TrureTuring supplies the fixed formal proof of the block-one formulation.",
+      "motivation": "Section 4 asks whether membership of a controlled qudit gate in a finite Clifford-hierarchy level restricts the target's order to a power of the local prime.",
+      "statement": "Let $p$ be a prime and $n\\ge 0$ an integer. Let $U$ be a unitary on $n$ qudits of local dimension $p$. Form $C(U)$ on one control qudit and these $n$ target qudits by applying $U$ in the control block labeled $1$ and the identity in every other block. If $C(U)$ belongs to some finite level of the Clifford hierarchy, must the exact multiplicative order of $U$, including its global phase, equal $p^m$ for some integer $m\\ge 0$?\n\nThe $p$ blocks of size $p\\times p$ described in §4 correspond to $n=1$. The formulation here uses the same control rule for all $n\\ge 0$.",
+      "title": "Anderson–Weippert conjecture on prime-power target order for controlled qudit gates"
+    },
+    "zh": {
+      "contribution": "形式化目标明确给出 Weyl Pauli 集合、递归层级、块一控制和计入全局相位的矩阵阶。目标覆盖原文的单目标块尺寸，并推广到任意自然数个目标系统。",
+      "credit": "Jonas T. Anderson 和 Matthew Weippert 在 arXiv:2410.04711v3 第 4 节印刷第 7 页提出问题。TrureTuring 的固定声明证明了指定块一控制下的形式化命题。",
+      "motivation": "论文第 4 节问，素数局部维数的受控门若属于 Clifford 层级的某个有限层，其目标门的阶是否必为该素数的幂。",
+      "statement": "设 $p$ 为素数，$n\\ge 0$ 为整数，$U$ 是作用在 $n$ 个局部维数为 $p$ 的量子多能级系统上的酉算符。用一个同维数的控制系统构造 $C(U)$，在控制基态标号为 $1$ 的块上施加 $U$，其余块均为恒等算符。若 $C(U)$ 属于 Clifford 层级的某个有限层，计入全局相位后，$U$ 的精确乘法阶是否必为 $p^m$，其中 $m\\ge 0$ 为整数？\n\n原文第 4 节描述的 $p$ 个 $p\\times p$ 块对应 $n=1$。这里将同一控制规则用于所有 $n\\ge 0$。",
+      "title": "Anderson–Weippert 受控量子多能级门的目标酉算符素数幂阶猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-004222-95AC-AndersonWeippertQuditControlledOrder",
+  "review_scope": {
+    "boundary_cases": "The zero level is empty, level one contains the Paulis, zero targets give one-by-one target matrices, and exponent zero represents the order of the identity.",
+    "correspondence": {
+      "conclusion": "There exists a natural m such that the exact multiplicative order of U in the complex matrix monoid equals p to the m.",
+      "correspondence": "The target uses basis functions into ZMod p, places U in control block one, and uses a recursive membership set with the same conjugation direction and all-Pauli quantifier.",
+      "definitions": "Equation (1) supplies the hierarchy recursion. Section 1.1 supplies the canonical control label. The frozen assumptions instantiate the prime-dimensional Weyl operators, Pauli phases and exact matrix order.",
+      "hypotheses": "For every prime p and target count n, U is unitary and its controlled matrix on n plus one coordinates lies at some natural-indexed level of the hierarchy.",
+      "reviewer": "site-review-syrnfaiNLjL7pRzsTBugBnphrb3FQzT0HGSSqpKCnnM",
+      "scope": "The source's p blocks of size p by p give n equal to one. The frozen target explicitly extends this construction to all natural n and fixes the phase-sensitive, block-one convention.",
+      "source_statement": "Section 4 of arXiv:2410.04711v3 asks whether a controlled qudit gate in the Clifford hierarchy must have target order a nonnegative power of its prime local dimension."
+    },
+    "dependencies": "The frozen target imports only Mathlib. The separate solution wrapper imports the fixed TrureTuring theorem and the frozen target for problem-repository CI.",
+    "domains": "Prime dimensions and natural target and level counts are represented by Nat. Basis coordinates and Weyl exponents use ZMod p, and target entries lie in the complex numbers.",
+    "nonvacuity": "For each prime and target count the identity target is unitary and its controlled gate is the identity Pauli, so the existential level has a witness.",
+    "preparer": "site-publication-7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
+    "reviewer": "site-review-syrnfaiNLjL7pRzsTBugBnphrb3FQzT0HGSSqpKCnnM",
+    "source_sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516",
+    "target_digest": "bffca739c390d334c38d9ace2dfc4e70bee3060ca49732dc0abf281cb415ab58"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jonas T. Anderson",
+      "Matthew Weippert"
+    ],
+    "locator": "§4, “Extensions to Qudits,” printed p. 7, opening paragraph, sentences beginning “It is tempting to conjecture for the qudit case” and ending “We leave this as an open problem.”",
+    "path": "README.md",
+    "prior_credit": "Anderson and Weippert formulate the prime-dimensional qudit order conjecture in §4. Their qubit necessary conditions appear in §2, Corollaries 2.2.1 and 2.4.1, with an alternative proof in Appendix A.",
+    "revision": "7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
+    "sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516"
+  },
+  "source_digest": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516",
+  "sources": {
+    "README.md": {
+      "sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- The standard primitive root used in the qudit clock. -/\nnoncomputable def AndersonWeippertQuditOrder.root (p : ℕ) : ℂ :=\n  Complex.exp (2 * Real.pi * Complex.I / p)\n\n/-- The cyclic shift on the computational basis of one qudit. -/\ndef AndersonWeippertQuditOrder.shift (p : ℕ) [NeZero p] : Matrix (ZMod p) (ZMod p) ℂ :=\n  Matrix.circulant (fun i => if i = 1 then 1 else 0)\n\n/-- The diagonal clock on the computational basis of one qudit. -/\nnoncomputable def AndersonWeippertQuditOrder.clock (p : ℕ) : Matrix (ZMod p) (ZMod p) ℂ :=\n  Matrix.diagonal (fun i => AndersonWeippertQuditOrder.root p ^ i.val)\n\n/-- The Weyl word formed by a shift power followed in the product by a clock power. -/\nnoncomputable def AndersonWeippertQuditOrder.displacement (p : ℕ) [NeZero p]\n    (a b : ZMod p) : Matrix (ZMod p) (ZMod p) ℂ :=\n  AndersonWeippertQuditOrder.shift p ^ a.val * AndersonWeippertQuditOrder.clock p ^ b.val\n\n/-- Tensor products of Weyl words with a unit-modulus scalar. -/\ndef AndersonWeippertQuditOrder.pauli (p : ℕ) [NeZero p] (n : ℕ) :\n    Set (Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) :=\n  {A | ∃ (c : ℂ) (a b : Fin n → ZMod p), ‖c‖ = 1 ∧\n    A = c • ((fun i j => ∏ t : Fin n,\n      AndersonWeippertQuditOrder.displacement p (a t) (b t) (i t) (j t)) :\n        Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)}\n\n/-- The hierarchy starts with the Pauli set at level one. -/\ndef AndersonWeippertQuditOrder.cliffordHierarchy (p : ℕ) [NeZero p] (n : ℕ) :\n    ℕ → Set (Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)\n  | 0 => ∅\n  | 1 => AndersonWeippertQuditOrder.pauli p n\n  | k + 2 => {V | V ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ ∧\n      ∀ P ∈ AndersonWeippertQuditOrder.pauli p n,\n        V * P * star V ∈ AndersonWeippertQuditOrder.cliffordHierarchy p n (k + 1)}\n\n/-- Coordinate zero controls the application of the target gate in block one. -/\ndef AndersonWeippertQuditOrder.controlled (p : ℕ) [NeZero p] {n : ℕ}\n    (U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) :\n    Matrix (Fin (n + 1) → ZMod p) (Fin (n + 1) → ZMod p) ℂ :=\n  fun i j => if i 0 = j 0 then\n      (if i 0 = 1 then U (Fin.tail i) (Fin.tail j)\n        else (1 : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) (Fin.tail i) (Fin.tail j))\n    else 0\n\n/-- Finite hierarchy membership forces prime-power order of the target matrix. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) (hp : p.Prime) (n : ℕ),\n    haveI : NeZero p := ⟨hp.ne_zero⟩\n    ∀ U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ,\n      U ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ →\n      (∃ k, AndersonWeippertQuditOrder.controlled p U ∈\n        AndersonWeippertQuditOrder.cliffordHierarchy p (n + 1) k) →\n      ∃ m : ℕ, orderOf U = p ^ m\n",
+    "state": "preparing",
+    "target_digest": "bffca739c390d334c38d9ace2dfc4e70bee3060ca49732dc0abf281cb415ab58"
+  },
+  "target_id": "proposition"
+}

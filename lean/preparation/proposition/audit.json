@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The least prime is two and n may be zero. For n zero the basis type has one element and U is a scalar unitary written as a one-by-one matrix.",
+      "clause": "prime-domain-and-target-count",
+      "conclusion": "The consequent applies to this same target matrix U and uses the same p as the dimension of each coordinate.",
+      "definitions": "Fin n → ZMod p labels each tensor-product basis state by its n coordinates, giving p to the n basis states.",
+      "dependencies": "Nat.Prime, ZMod, Fin, Matrix, and Matrix.unitaryGroup are supplied by Mathlib, which is the target's sole import.",
+      "hypotheses": "Primality gives NeZero p for the basis and powers. Membership in Matrix.unitaryGroup is the separate hypothesis that U is unitary.",
+      "nonvacuity": "At p equal to two and n equal to one the identity is a unitary target. Its controlled gate is the identity Pauli.",
+      "quantifiers": "The prefix ranges over every natural p with a primality witness, every natural n, and every complex matrix U of the indexed target size.",
+      "scope_and_credit": "The paper's Section 4 places the question in prime dimension d. The archived TrureTuring formulation makes target count an explicit natural parameter.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For p equal to two the construction gives I direct-sum U. For n equal to zero each control block has size one.",
+      "clause": "block-one-control",
+      "conclusion": "This construction fixes the matrix C(U) that is tested for hierarchy membership as the antecedent to the target-order implication.",
+      "definitions": "Coordinate zero is the control. Equal control labels select a diagonal block, and Fin.tail computes the two target indices within that block.",
+      "dependencies": "Fin.tail and matrix identity supply the target entries. The fixed TrureTuring controlled definition at lines 49–54 has the same entrywise cases.",
+      "hypotheses": "The single trigger is control value one, which differs from zero for prime p. U occupies that block and the identity occupies every other diagonal block.",
+      "nonvacuity": "Every unitary target has a controlled matrix under this definition, and the target identity gives a controlled identity at level one.",
+      "quantifiers": "The conditional matrix rule specifies an entry for every pair of computational basis states and tests the first coordinate of each state.",
+      "scope_and_credit": "Section 1.1 fixes the control convention in the qubit setting. The frozen target extends this convention to the p basis labels.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty tensor is the one-by-one identity. In dimension two the Weyl generators with all scalar phases give the qubit Pauli convention allowed on page 2.",
+      "clause": "pauli-basis-and-phase",
+      "conclusion": "The resulting set is the first level and supplies every conjugating Pauli quantified over in the higher-level recursion.",
+      "definitions": "The circulant realizes the shift by one and the diagonal entries are powers of exp(2πi/p). The finite coordinatewise product gives the entries of the tensor product of the Weyl words.",
+      "dependencies": "The frozen statement uses Mathlib's circulant, diagonal, complex scalar action and finite products. The source archive identifies the corresponding fixed Weyl displacement and productMap constructions.",
+      "hypotheses": "The Pauli definition requires norm one for the scalar and uses residues modulo p for both exponents at each coordinate.",
+      "nonvacuity": "Take the scalar to be one and both exponent functions to be zero. This gives an identity Pauli for each coordinate count.",
+      "quantifiers": "For each Pauli there exists a complex scalar of norm one and a pair of functions assigning a residue to each coordinate.",
+      "scope_and_credit": "The paper explicitly allows a U(1) phase on qubit Pauli strings. The shift, clock and tensor formulas specify the prime-dimensional convention used by the archived formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Level zero is an empty indexing extension. Level one is a distinct base clause, and the first application of the recursion gives level two.",
+      "clause": "hierarchy-recursion",
+      "conclusion": "The recursion is a membership characterization of each higher level on the same r-coordinate complex matrix space.",
+      "definitions": "The first clauses define level zero as empty and level one as Pauli. The branch indexed j plus two uses the previous level j plus one, and matrix star denotes the adjoint.",
+      "dependencies": "The recursion uses the frozen Pauli set, Mathlib matrix multiplication, adjoint and unitary membership, and recursion over natural indices.",
+      "hypotheses": "Each higher-level candidate belongs to the unitary group, and for each tensor Pauli its conjugate by V and the adjoint of V must lie one level lower.",
+      "nonvacuity": "At level one the identity belongs to the Pauli set. Conjugation by identity preserves every Pauli and gives a level-two witness as well.",
+      "quantifiers": "For each r and each level k at least one, membership of V at the next level requires the indicated conjugation for every Pauli P.",
+      "scope_and_credit": "Section 1, Equation (1), supplies the conjugation recursion and base level in the qubit setting. The frozen definition uses the same recursion for the specified Weyl Pauli set.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A witness at level zero is ruled out by the empty set. Level one is available as a witness for the controlled identity.",
+      "clause": "finite-level-hypothesis",
+      "conclusion": "The implication runs from finite hierarchy membership to the existence of a natural exponent for the order of U.",
+      "definitions": "The hierarchy is evaluated on n plus one coordinates, since the controlled matrix adds one control coordinate to the target space.",
+      "dependencies": "This antecedent combines the frozen controlled matrix and recursive hierarchy definitions. The fixed upstream claim has the same existential level on n plus one coordinates.",
+      "hypotheses": "The hypothesis is membership of C(U) at the witnessed level. The theorem also assumes unitarity of U explicitly.",
+      "nonvacuity": "At every stated prime dimension and target count, U equal to the identity satisfies both the unitarity and finite-level assumptions.",
+      "quantifiers": "For each prime, target count and unitary target, the antecedent asks for an existential natural level k that can depend on the target.",
+      "scope_and_credit": "Section 4 asks for this necessary condition. The Section 3 sufficiency and exact-level questions have separate conclusions and separate source coordinates.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An identity target has m equal to zero. A unitary with infinite order has orderOf zero and cannot satisfy the conclusion for prime p.",
+      "clause": "exact-order",
+      "conclusion": "The target gives orderOf U equal to p to the m and therefore identifies the least positive identity power as a prime power.",
+      "definitions": "The orderOf expression is the exact order in the matrix monoid. Matrix exponentiation and equality to the identity retain any scalar phase of U.",
+      "dependencies": "Mathlib supplies orderOf. At line 222 the fixed upstream result transfers the order from the unitary submonoid to the underlying matrix.",
+      "hypotheses": "The existence of a positive identity power is a consequence of the equality with p to the m, which is positive for prime p.",
+      "nonvacuity": "The identity target realizes order one for every eligible dimension, and thus realizes the stated exponent-zero case.",
+      "quantifiers": "For each U satisfying the antecedent there exists a natural m, so m can be zero and the value of m can depend on U.",
+      "scope_and_credit": "Section 4 uses the unqualified word order. The archived formulation expressly chooses exact matrix order with phase, as established by the fixed TrureTuring result.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One target matches the displayed dimension. Zero targets give scalar blocks and are included expressly by the frozen and upstream formulations.",
+      "clause": "source-case-and-uniform-extension",
+      "conclusion": "The exact prime-power order conclusion is uniform and holds in particular for the source-sized case under the specified control convention.",
+      "definitions": "Each of the p control labels gives one block of size p to the n by p to the n. Setting n to one gives the printed p by p blocks.",
+      "dependencies": "The printed dimensions are in Section 4, and both the archived statement echo and the fixed claim explicitly supply the extension to general n.",
+      "hypotheses": "The frozen extension uses the same block-one control, prime dimension, unitarity and finite-level membership for every target count.",
+      "nonvacuity": "The source-sized case p equal to two and n equal to one admits the identity target at level one, and the same witness works for each size.",
+      "quantifiers": "The frozen proposition ranges over all natural target counts. Fixing the universally quantified count to one supplies the printed block-size case.",
+      "scope_and_credit": "Credit the authors for the source question and TrureTuring for the stated uniform result. The larger range and the particular control convention are explicit in the deposit.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c4a9ecf480f3102cfdad9671514be5dceef5ef65a8138100ada01ba5a2257d31",
+  "repository": "lean4human/L4H-20261210-004222-95AC-AndersonWeippertQuditControlledOrder",
+  "reviewer_operation": "site-review-syrnfaiNLjL7pRzsTBugBnphrb3FQzT0HGSSqpKCnnM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The review covers the domain, basis and Weyl convention, Pauli phases, block-one construction, recursive hierarchy, finite-level antecedent and exact-order conclusion. The source's printed one-target dimensions and the archived extension to all natural target counts are both accounted for. Section 3 and the adjacent Section 4 block-diagonal remarks concern separate statements.",
+  "source_digest": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516",
+  "target_id": "proposition"
+}
