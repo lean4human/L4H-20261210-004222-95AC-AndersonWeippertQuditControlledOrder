@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-004222-95AC-AndersonWeippertQuditControlledOrder",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $p$ be a prime and $n\\ge 0$ an integer. Let $U$ be a unitary on $n$ qudits of local dimension $p$. Form $C(U)$ on one control qudit and these $n$ target qudits by applying $U$ in the control block labeled $1$ and the identity in every other block. If $C(U)$ belongs to some finite level of the Clifford hierarchy, must the exact multiplicative order of $U$, including its global phase, equal $p^m$ for some integer $m\\ge 0$?\n\nThe $p$ blocks of size $p\\times p$ described in §4 correspond to $n=1$. The formulation here uses the same control rule for all $n\\ge 0$.",
+          "title": "Anderson–Weippert conjecture on prime-power target order for controlled qudit gates",
+          "value": "The conjecture asks whether a controlled gate’s membership in the Clifford hierarchy forces the target gate’s exact order to be a power of the local prime."
+        },
+        "zh": {
+          "statement": "设 $p$ 为素数，$n\\ge 0$ 为整数，$U$ 是作用在 $n$ 个局部维数为 $p$ 的量子多能级系统上的酉算符。用一个同维数的控制系统构造 $C(U)$，在控制基态标号为 $1$ 的块上施加 $U$，其余块均为恒等算符。若 $C(U)$ 属于 Clifford 层级的某个有限层，计入全局相位后，$U$ 的精确乘法阶是否必为 $p^m$，其中 $m\\ge 0$ 为整数？\n\n原文第 4 节描述的 $p$ 个 $p\\times p$ 块对应 $n=1$。这里将同一控制规则用于所有 $n\\ge 0$。",
+          "title": "Anderson–Weippert 受控量子多能级门的目标酉算符素数幂阶猜想",
+          "value": "该猜想问受控门的 Clifford 层级成员资格是否迫使目标门的精确阶为局部素数维数的幂。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jonas T. Anderson",
+          "Matthew Weippert"
+        ],
+        "locator": "§4, “Extensions to Qudits,” printed p. 7, opening paragraph, sentences beginning “It is tempting to conjecture for the qudit case” and ending “We leave this as an open problem.”",
+        "path": "README.md",
+        "prior_credit": "Anderson and Weippert formulate the prime-dimensional qudit order conjecture in §4. Their qubit necessary conditions appear in §2, Corollaries 2.2.1 and 2.4.1, with an alternative proof in Appendix A.",
+        "revision": "7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
+        "sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516"
+      },
+      "state": "preparing",
+      "target_digest": "bffca739c390d334c38d9ace2dfc4e70bee3060ca49732dc0abf281cb415ab58"
+    }
+  }
 }
