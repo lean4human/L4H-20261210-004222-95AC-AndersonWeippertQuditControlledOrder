@@ -24,6 +24,30 @@
           "value": "该猜想问受控门的 Clifford 层级成员资格是否迫使目标门的精确阶为局部素数维数的幂。"
         }
       },
+      "review": {
+        "boundary_cases": "The zero level is empty, level one contains the Paulis, zero targets give one-by-one target matrices, and exponent zero represents the order of the identity.",
+        "correspondence": {
+          "conclusion": "There exists a natural m such that the exact multiplicative order of U in the complex matrix monoid equals p to the m.",
+          "correspondence": "The target uses basis functions into ZMod p, places U in control block one, and uses a recursive membership set with the same conjugation direction and all-Pauli quantifier.",
+          "definitions": "Equation (1) supplies the hierarchy recursion. Section 1.1 supplies the canonical control label. The frozen assumptions instantiate the prime-dimensional Weyl operators, Pauli phases and exact matrix order.",
+          "hypotheses": "For every prime p and target count n, U is unitary and its controlled matrix on n plus one coordinates lies at some natural-indexed level of the hierarchy.",
+          "reviewer": "site-review-syrnfaiNLjL7pRzsTBugBnphrb3FQzT0HGSSqpKCnnM",
+          "scope": "The source's p blocks of size p by p give n equal to one. The frozen target explicitly extends this construction to all natural n and fixes the phase-sensitive, block-one convention.",
+          "source_statement": "Section 4 of arXiv:2410.04711v3 asks whether a controlled qudit gate in the Clifford hierarchy must have target order a nonnegative power of its prime local dimension."
+        },
+        "dependencies": "The frozen target imports only Mathlib. The separate solution wrapper imports the fixed TrureTuring theorem and the frozen target for problem-repository CI.",
+        "domains": "Prime dimensions and natural target and level counts are represented by Nat. Basis coordinates and Weyl exponents use ZMod p, and target entries lie in the complex numbers.",
+        "evidence": {
+          "audit_sha256": "c00ffa3cb2f1fc367eb0f2ff11c6cbd9a5f5e4b175a9792396c2f51139957935",
+          "owner_pull_request": 1,
+          "proposal_sha256": "c4a9ecf480f3102cfdad9671514be5dceef5ef65a8138100ada01ba5a2257d31"
+        },
+        "nonvacuity": "For each prime and target count the identity target is unitary and its controlled gate is the identity Pauli, so the existential level has a witness.",
+        "preparer": "site-publication-7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
+        "reviewer": "site-review-syrnfaiNLjL7pRzsTBugBnphrb3FQzT0HGSSqpKCnnM",
+        "source_sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516",
+        "target_digest": "bffca739c390d334c38d9ace2dfc4e70bee3060ca49732dc0abf281cb415ab58"
+      },
       "source": {
         "authors": [
           "Jonas T. Anderson",
@@ -35,7 +59,7 @@
         "revision": "7cb5f5309dcafbee70a18780190fb92a87dfcb1d",
         "sha256": "1e63e5cede93348ac3fd5f8ac8fb14ec55c77e7915e48e14dcba19e8e69f8516"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "bffca739c390d334c38d9ace2dfc4e70bee3060ca49732dc0abf281cb415ab58"
     }
   }
